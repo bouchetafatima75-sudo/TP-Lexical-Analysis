@@ -1,3 +1,4 @@
+
 import re
 from collections import Counter
 
@@ -14,6 +15,7 @@ TOKEN_SPECIFICATION = [
     ("WHITESPACE", r"\s+"),
     ("INVALID", r"."),
 ]
+
 
 def lexical_analysis(source_code):
     tokens = []
@@ -36,10 +38,13 @@ def lexical_analysis(source_code):
 
         if token_type in ("COMMENT", "WHITESPACE"):
             pass
+
         elif token_type == "INVALID":
             errors.append(
-                f"Lexical error: '{lexeme}' at line {line}, column {column}"
+                f"Lexical error: '{lexeme}' "
+                f"at line {line}, column {column}"
             )
+
         else:
             if token_type == "IDENTIFIER" and lexeme in KEYWORDS:
                 token_type = "KEYWORD"
@@ -48,7 +53,7 @@ def lexical_analysis(source_code):
                 "type": token_type,
                 "lexeme": lexeme,
                 "line": current_line,
-                "column": current_column,
+                "column": current_column
             })
 
         if "\n" in lexeme:
@@ -61,6 +66,7 @@ def lexical_analysis(source_code):
 
 
 if __name__ == "__main__":
+
     source = """int x = 10; // initialize x
 float y = 2.5;
 
@@ -84,6 +90,7 @@ if (x >= 10) {
 
     print("\nTOKEN STATISTICS:")
     statistics = Counter(token["type"] for token in tokens)
+
     for token_type, count in statistics.items():
         print(f"{token_type}: {count}")
 
