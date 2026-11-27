@@ -1,0 +1,264 @@
+TP 1: Lexical Analysis
+
+Course: Compiler Design
+Language: Python
+
+Exercise 1: Identify Tokens
+
+Source program:
+
+    int x = 25;
+    float y = x + 3.5;
+    if (y > 20) {
+        y = y - 1;
+    }
+
+Lexemes and token types
+
+  Lexeme   Token type
+  -------- ---------------------
+  int      KEYWORD
+  x        IDENTIFIER
+  =        ASSIGNMENT_OPERATOR
+  25       INTEGER
+  ;        SEPARATOR
+  float    KEYWORD
+  y        IDENTIFIER
+  =        ASSIGNMENT_OPERATOR
+  x        IDENTIFIER
+  +        ARITHMETIC_OPERATOR
+  3.5      REAL_NUMBER
+  ;        SEPARATOR
+  if       KEYWORD
+  (        SEPARATOR
+  y        IDENTIFIER
+  >        RELATIONAL_OPERATOR
+  20       INTEGER
+  )        SEPARATOR
+  {        SEPARATOR
+  y        IDENTIFIER
+  =        ASSIGNMENT_OPERATOR
+  y        IDENTIFIER
+  -        ARITHMETIC_OPERATOR
+  1        INTEGER
+  ;        SEPARATOR
+  }        SEPARATOR
+
+Keywords: int, float, if
+Identifiers: x, y
+Integer constants: 25, 20, 1 — 3 constants.
+Floating-point constants: 3.5 — 1 constant.
+
+Difference between = and ==
+
+= is an assignment operator. It assigns a value to a variable.
+== is an equality operator. It compares two values.
+
+Role of whitespace
+
+Whitespace includes spaces, tabs, and newline characters. It separates
+lexemes and is normally ignored by the lexical analyzer.
+
+Exercise 2: Define Token Patterns
+
+  Token                  Example      Regular expression
+  ---------------------- ------------ ------------------------
+  Identifier             total, x1    [A-Za-z_][A-Za-z0-9_]*
+  Integer                25, 100      [0-9]+
+  Real number            3.14, 0.5    [0-9]+\.[0-9]+
+  Addition operator      +            \+
+  Relational operators   <, >=, ==    <=|>=|==|!=|<|>
+  Assignment operator    =            =
+  Separator              ;, ,, (, )   [;,\(\)\{\}]
+
+Why should >= be recognized as one token?
+Because >= is a single relational operator. Recognizing it as one token
+preserves its meaning and avoids splitting it into > and =.
+
+Exercise 3: Implement a Lexical Analyzer
+
+The Python implementation is provided separately in lexer.py.
+
+Part B: Questions about the implementation
+
+1. What is the purpose of TOKEN_SPECIFICATION?
+It stores the token names and their regular-expression patterns. The
+lexical analyzer uses these patterns to recognize lexemes.
+
+2. Why is the identifier pattern different from the number pattern?
+An identifier starts with a letter or underscore and may continue with
+letters, digits, or underscores. A number consists of digits, with a
+decimal point and fractional digits for a real number.
+
+3. What does re.finditer() do?
+It finds successive non-overlapping matches of a regular expression in a
+string and returns them as an iterator.
+
+4. Why are keywords checked after identifiers are recognized?
+Keywords have the same general form as identifiers. The analyzer first
+recognizes the lexeme as an identifier, then checks whether it belongs
+to the keyword set.
+
+5. What is the purpose of the INVALID token?
+It catches characters that do not match any supported token pattern,
+allowing the analyzer to report lexical errors.
+
+6. How are the line and column of an error displayed?
+The implementation tracks the current line and column while scanning.
+When an invalid character is found, it reports the character together
+with its line and column.
+
+Part C: Test cases
+
+The following are the expected results using the token categories in
+lexer.py.
+
+Test 1
+
+Input:
+
+    int x = 12;
+
+Tokens:
+
+    (KEYWORD, int)
+    (IDENTIFIER, x)
+    (ASSIGNMENT, =)
+    (INTEGER, 12)
+    (SEPARATOR, ;)
+
+Lexical errors: None.
+
+Test 2
+
+Input:
+
+    float result = 3.14 + value;
+
+Tokens:
+
+    (KEYWORD, float)
+    (IDENTIFIER, result)
+    (ASSIGNMENT, =)
+    (REAL, 3.14)
+    (OPERATOR, +)
+    (IDENTIFIER, value)
+    (SEPARATOR, ;)
+
+Lexical errors: None.
+
+Test 3
+
+Input:
+
+    if (x >= 10) {
+        x = x - 1;
+    }
+
+Tokens:
+
+    (KEYWORD, if)
+    (SEPARATOR, ()
+    (IDENTIFIER, x)
+    (OPERATOR, >=)
+    (INTEGER, 10)
+    (SEPARATOR, ))
+    (SEPARATOR, {)
+    (IDENTIFIER, x)
+    (ASSIGNMENT, =)
+    (IDENTIFIER, x)
+    (OPERATOR, -)
+    (INTEGER, 1)
+    (SEPARATOR, ;)
+    (SEPARATOR, })
+
+Lexical errors: None.
+
+Test 4
+
+Input:
+
+    int 2x = 10;
+
+Tokens:
+
+    (KEYWORD, int)
+    (INTEGER, 2)
+    (IDENTIFIER, x)
+    (ASSIGNMENT, =)
+    (INTEGER, 10)
+    (SEPARATOR, ;)
+
+Lexical errors: None at the lexical level. The sequence 2x is not
+recognized as one identifier; it is split into an integer and an
+identifier. A later syntax-analysis phase may reject this sequence.
+
+Test 5
+
+Input:
+
+    int x = 10 @ 2;;
+
+Tokens:
+
+    (KEYWORD, int)
+    (IDENTIFIER, x)
+    (ASSIGNMENT, =)
+    (INTEGER, 10)
+    (INTEGER, 2)
+    (SEPARATOR, ;)
+    (SEPARATOR, ;)
+
+Lexical error:
+
+    Lexical error: '@'
+
+The character @ is invalid because it is not included in the supported
+token patterns.
+
+Exercise 4: Improve the Lexical Analyzer
+
+The improved implementation in lexer.py supports the requested features:
+
+1.  Comments: single-line comments beginning with // are ignored.
+2.  Line numbers: each token stores its source line.
+3.  Error reporting: invalid characters are reported with their line and
+    column.
+4.  Token statistics: a counter displays the number of tokens of each
+    type and the total number of tokens.
+
+For the example:
+
+    int x = 10; // initialize x
+    float y = 2.5;
+
+The comment is ignored. The remaining code is tokenized, and each token
+is associated with its line number. The program then displays token
+statistics.
+
+Exercise 5: Maximal Munch
+
+1. Why must >= be recognized as one token?
+Because it is a single relational operator and represents one comparison
+operation.
+
+2. Why must == be distinguished from two assignment operators?
+Because == means equality comparison, while = means assignment. They
+have different meanings.
+
+3. What would happen if the analyzer recognized > before >=?
+It could split >= into two tokens, > and =, instead of recognizing the
+longer operator as one token.
+
+4. Give another example of two operators where the longest-match rule
+matters.
+<= and <. The analyzer must recognize <= as one token when both
+characters are present.
+
+Conclusion
+
+This practical work demonstrates how a lexical analyzer reads source
+code, groups characters into lexemes, and classifies them into tokens.
+Regular expressions help recognize token patterns. The implementation
+also ignores whitespace and comments, reports invalid characters, tracks
+line and column positions, and counts token types.
